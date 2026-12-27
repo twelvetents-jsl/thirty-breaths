@@ -4,28 +4,44 @@ A tea timer that counts your breaths instead of seconds. Pour, sit down and do n
 
 ![A glass cup with a tea bag. Seven dots are filled in as breaths that were seen and three are dashed, for breaths that were guessed.](docs/done.png)
 
-*The orange banner is there because the signals in this picture are simulated.*
+*These breaths were simulated, which is what the orange banner means.*
 
 Green tea gets thirty breaths, black tea fifty. "Just a taste" is ten, for trying the app. Afterwards you can ask for a stronger or a weaker cup, which moves the number by a tenth.
+
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer. The SDK supports Windows x64, macOS on Apple silicon, and Linux on x64 and arm64. This app has only been run on Windows 11.
+Install [Node.js](https://nodejs.org) 22.12 or later, then:
 
 ```sh
 npm install
 npm test
-npm run simulate     # made-up signals: no camera and no API key needed
-npm start            # live
+npm run simulate     # watch a cup steep on invented breaths
+npm start            # count your own
 ```
 
-`npm install` puts about 400 MB on disk, because the SDK package brings its native files for every platform. The first start downloads Electron as well.
+Expect the install to take about 400 MB, since the SDK ships native files for all its platforms, and expect one more download (Electron) the first time you start. So far this app has only been run on Windows 11. The SDK itself also lists Apple silicon Macs and Linux (x64, arm64).
 
-For live signals, get an API key from the [Presage developer portal](https://physiology.presagetech.com/auth/register), run `npm start`, press **Set up the camera**, paste the key, choose a camera and press **Save**. Or put the key in the `SMARTSPECTRA_API_KEY` environment variable. Then sit facing the camera with even light on your face and your upper chest in the picture. Breathing takes the SDK about half a minute to find.
+**To count your own breaths**
 
-In simulate mode the banner names the keys: F2 walk away or come back, F3 talk, F4 lose the signal for two seconds, F6 raise the pulse, F7 bring in a second person, F8 skip 30 seconds. It never opens a camera and never loads the SDK.
-## How it uses the SDK
+1. Register at the [Presage developer portal](https://physiology.presagetech.com/auth/register) and copy your API key.
+2. Run `npm start` and open **Set up the camera**.
+3. Paste the key, pick a camera, press **Save**. (A `SMARTSPECTRA_API_KEY` environment variable works too.)
+4. Sit so that your face and upper chest are both in the picture, with the light in front of you. Give it about half a minute to find your breathing before you pour.
 
-| Signal | What it does | Code |
+**To try it without a camera**, `npm run simulate` leaves the camera and the SDK alone. These keys change the pretend tea drinker:
+
+| Key | What happens |
+| --- | --- |
+| F2 | leaves the table, or returns |
+| F3 | talks |
+| F4 | the signal drops for two seconds |
+| F6 | pulse goes up |
+| F7 | someone else sits down |
+| F8 | jumps ahead 30 seconds |
+
+## From chest to cup
+
+| SDK signal | In the tea timer | Where |
 | --- | --- | --- |
 | `CHEST_BREATHING` | Each time your chest falls and rises again, that is one breath | [src/core/breath.js](src/core/breath.js) |
 | `TALKING` | Talking spoils the chest reading, so no breath is counted from it | [src/app.js](src/app.js) |
@@ -36,16 +52,27 @@ Tea goes on steeping when the camera loses you, so the count can't just stop. It
 Limits: thirty breaths is about two minutes at 14 a minute, but it is longer if you breathe slowly. That is the idea, and also why you shouldn't use this for anything where the time matters. The numbers for the teas are a starting point, not a recipe.
 
 Without a camera you can press a button at each breath.
+
 ## Camera and data
 
-The camera stays off until you press "I'm 18 or over. Turn the camera on". Presage allows the SDK for adults only. "Turn the camera off" is always on screen, and the microphone is never used.
+You can make tea here without a camera, by pressing a button at each breath. If you choose the camera, you first confirm that you are 18 or over, because Presage limits its SDK to adults. The off button stays on screen the whole time. No sound is recorded.
 
-- **This app** saves two things: the API key, encrypted by the operating system, and the name of the chosen camera. Pictures and readings stay in memory and are dropped when you stop. SDK telemetry is switched off.
-- **The SDK** reads the picture on your computer. It sends the measured numbers, session records and what it needs to check the key (IP address, hashed device identifiers) to Presage in the United States. Presage passes the numbers to Anthropic's AI, which writes notes about them. An app cannot turn that off. This one never shows or uses the notes. How long Presage keeps things is in its [privacy policy](https://presagetech.com/legal/privacy-policy).
+| | Kept by this app | Sent to Presage (United States) |
+| --- | --- | --- |
+| Camera picture | No, only read on your computer | No |
+| Breaths and other readings | In memory, until you stop | Yes, the measured numbers and session records |
+| API key | Yes, encrypted by the operating system | Yes, to check it, with your IP address and hashed device identifiers |
+| Name of your camera | Yes | Not by this app |
 
-These are wellness readings, not medical ones.
+Anthropic's AI writes notes on the numbers for Presage. Thirty Breaths has no switch for that and does nothing with the notes. It does turn off the SDK's telemetry. For how long Presage keeps data, see its [privacy policy](https://presagetech.com/legal/privacy-policy).
+
+This is a tea timer and not a medical device.
+
 ## Credits
 
-The code that starts the SDK, opens the camera and draws the readings began as part of [Still Here](https://github.com/thek-piano-8265/still-here) (MIT) and was changed for this app. Most of the code was written with Claude. The typeface is [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/), under the SIL Open Font License. The SmartSpectra SDK has its own licence, in its npm package.
+- [Still Here](https://github.com/thek-piano-8265/still-here) (MIT): the starting point for the SDK, camera and signal-drawing code, adapted here.
+- Claude: wrote most of the code.
+- [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/): the typeface, SIL Open Font License.
+- SmartSpectra SDK: under its own licence, included in its npm package.
 
-[MIT](LICENSE)
+Thirty Breaths is under the [MIT](LICENSE) licence.
