@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- blob: workers are for the SmartSpectra renderer. Nothing may load from,
+         or connect to, anywhere outside this folder. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+    <title>Thirty Breaths</title>
+    <link rel="stylesheet" href="../dist/app.css">
+</head>
+<body>
+    <script src="../dist/app.js"></script>
+</body>
+</html>

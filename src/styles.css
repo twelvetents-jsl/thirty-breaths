@@ -1,0 +1,25 @@
+@import "./base.css";
+/* A glass cup on a pale cloth. The only strong colour is the tea. */
+:root { --ink: #26301f; --soft: #56614c; --ground: #dfe6d3; --face: #f8faf3; --focus: #0b57d0; --round: 1.6rem; --tea: #a8590f; }
+.table { display: grid; grid-template-columns: 1fr 1.15fr; gap: 2.5rem; align-items: center; padding: 2rem 2.5rem; min-width: 0; overflow: auto; }
+.cup { display: grid; justify-items: center; gap: 1rem; }
+.glass { position: relative; width: 20rem; height: 19rem; margin-top: 3rem; border: .35rem solid #fff; border-top: 0; border-radius: .6rem .6rem 6.5rem 6.5rem; background: rgb(255 255 255 / .45); box-shadow: 0 1.2rem 1.6rem -1rem rgb(38 48 31 / .5); }
+.liquid { position: absolute; inset: 2.6rem .5rem .5rem; border-radius: .2rem .2rem 6rem 6rem; background: color-mix(in srgb, var(--tea) calc(8% + 87% * var(--strength, 0)), #f3f7dc); transition: background .8s; }
+.bag { position: absolute; left: 50%; top: -3rem; translate: -50% 0; transform: rotate(calc((var(--sway, .5) - .5) * 9deg)); transform-origin: top; transition: translate .9s, opacity .9s; }
+.bag i { display: block; width: 2px; height: 8.5rem; margin: auto; background: var(--ink); }
+.bag b { display: block; width: 5rem; height: 6rem; background: #6f4a22; clip-path: polygon(22% 0, 78% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); }
+.lifted .bag { translate: -50% -11rem; opacity: 0; }
+.number { display: flex; align-items: baseline; gap: .7rem; }
+.number strong { font-size: 6rem; line-height: 1; }
+.number span { font-size: 1.5rem; }
+.words { display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+.words h1 { font-size: 3.2rem; min-height: 1.12em; }
+.words .lead { min-height: 4.4em; }
+.teas { display: flex; flex-wrap: wrap; gap: .6rem; }
+.chip { display: grid; padding: .5rem 1.2rem; border: 2px solid var(--ink); border-radius: 1.6rem; background: none; font-weight: 700; text-align: left; }
+.chip small { font-weight: 400; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--face); }
+.marks { display: flex; flex-wrap: wrap; gap: .45rem; max-width: 30rem; padding: 0; list-style: none; }
+.marks li { width: 1.35rem; height: 1.35rem; border: 2px solid #a9b59b; border-radius: 50%; }
+.marks .seen { background: var(--tea); border-color: var(--tea); }
+.marks .guess { border: 3px dashed var(--tea); }
