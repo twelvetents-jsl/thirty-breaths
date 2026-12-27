@@ -18,6 +18,8 @@ const TWO_FACES = 2;
 const TALK_WINDOW_MS = 1_000;
 const TRACE_POINTS = 240;
 const TRACE_GAP_MS = 2_000;      // after a longer gap, start a new line
+const FACE_LOST_MS = 1_500;      // the SDK keeps saying the picture is fine when somebody walks out,
+                                // but its talking samples stop at once
 const CURRENT_MS = 4_000;        // a reading older than this is not a reading any more
 
 function createSignals() {
@@ -27,6 +29,7 @@ function createSignals() {
         talking: false,
         talkingMissing: false,   // the SDK had to start without it
         faceSeen: null,
+        faceAt: null,       // when the last talking sample came: those need a face
         twoFaces: false,
         hint: '',
         code: null,
@@ -73,6 +76,7 @@ function readMetrics(sig, metrics, at) {
 
     // Talking: a yes/no per frame. One stray "yes" must not silence the voice,
     // so at least half of the last second has to agree.
+    if (metrics.face?.talking?.length) sig.faceAt = at;
     for (const m of metrics.face?.talking ?? []) sig.talkSamples.push({ detected: !!m.detected, at });
     while (sig.talkSamples.length && at - sig.talkSamples[0].at > TALK_WINDOW_MS) sig.talkSamples.shift();
     const yes = sig.talkSamples.filter((m) => m.detected).length;
@@ -88,7 +92,8 @@ function readValidation(sig, code, hint, at) {
     sig.hint = hint || '';
     sig.twoFaces = code === TWO_FACES;
     if (SAYS_NOTHING_ABOUT_FACES.has(code)) return [];
-    sig.faceSeen = code !== NO_FACE;
+    const gone = sig.faceAt !== null && at - sig.faceAt > FACE_LOST_MS;
+    sig.faceSeen = code !== NO_FACE && !gone;
     if (!sig.faceSeen) {
         sig.talking = false;
         sig.talkSamples = [];
